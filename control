@@ -1,10 +1,13 @@
 Package: com.ryannair05.cylinder
 Name: Cylinder Reborn
-Version: 1.2.0
+Version: 1.2.0+mt1
 Architecture: iphoneos-arm
 Depends: firmware (>= 11.0), mobilesubstrate (>= 0.9.6011), preferenceloader
-Icon: file:///Library/PreferenceBundles/CylinderSettings.bundle/Icon@3x.png
+Icon: https://mtweak.dev/tweaks/cylinder/icon.png
 Description: Make your icons dance
-Maintainer: Ryan Nair
+Maintainer: Modern Tweaks
 Author: Ryan Nair
 Section: Tweaks
+Homepage: https://mtweak.dev/tweaks/cylinder/
+Depiction: https://mtweak.dev/tweaks/cylinder/
+SileoDepiction: https://mtweak.dev/tweaks/cylinder/sileo.json

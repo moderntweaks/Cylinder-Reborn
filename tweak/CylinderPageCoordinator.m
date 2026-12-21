@@ -9,6 +9,7 @@
 
 /// Only one foreground folder can be swiped at a time; the generation rejects a completion from an invalidated session.
 static __weak SBFolderView *CylinderActiveFolderView;
+static __weak UIScrollView *CylinderActiveScrollView;
 static uint32_t CylinderRandomSeed;
 static NSUInteger CylinderCleanupGeneration;
 static NSUInteger CylinderFrameGeneration;
@@ -39,7 +40,12 @@ static void CylinderScheduleIdleCheck(SBFolderView *folderView, NSUInteger sessi
         if (!strongFolderView || CylinderActiveFolderView != strongFolderView) return;
         if (CylinderCleanupGeneration != session) return;
 
-        if (CylinderFrameGeneration != frame || [strongFolderView isScrolling]) {
+        // SpringBoard's own end-of-scrolling callback does not come after every swipe (iOS 27:
+        // a slow drag released on a page boundary), so the page is also restored once frames
+        // stop coming and the finger is off and the scroll view is not moving.
+        UIScrollView *scrollView = CylinderActiveScrollView;
+        BOOL moving = scrollView ? (scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating) : [strongFolderView isScrolling];
+        if (CylinderFrameGeneration != frame || moving) {
             CylinderScheduleIdleCheck(strongFolderView, session);
         } else {
             CylinderFinishActiveFolderScroll();
@@ -47,22 +53,21 @@ static void CylinderScheduleIdleCheck(SBFolderView *folderView, NSUInteger sessi
     });
 }
 
-static void CylinderBeginFolderScroll(SBFolderView *folderView) API_AVAILABLE(ios(11.0));
-static void CylinderBeginFolderScroll(SBFolderView *folderView)
+static void CylinderBeginFolderScroll(SBFolderView *folderView, UIScrollView *scrollView) API_AVAILABLE(ios(11.0));
+static void CylinderBeginFolderScroll(SBFolderView *folderView, UIScrollView *scrollView)
 {
     CylinderFrameGeneration += 1;
     if (CylinderActiveFolderView == folderView) return;
 
     CylinderFinishActiveFolderScroll();
     CylinderActiveFolderView = folderView;
+    CylinderActiveScrollView = scrollView;
     CylinderRandomSeed = arc4random();
     CylinderUpdateScreenMetrics();
     NSUInteger generation = ++CylinderCleanupGeneration;
 
-    if (![folderView isScrolling]) {
-        CylinderScheduleIdleCheck(folderView, generation);
-        return;
-    }
+    CylinderScheduleIdleCheck(folderView, generation);
+    if (![folderView isScrolling]) return;
 
     __weak SBFolderView *weakFolderView = folderView;
     [folderView performWhenScrollingEndsUsingBlock:^{
@@ -77,7 +82,7 @@ BOOL CylinderHandleLegacyFolderScroll(SBFolderView *folderView, SBIconScrollView
 {
     CGRect visibleRect = scrollView.bounds;
     Class iconListViewClass = objc_getClass("SBIconListView");
-    CylinderBeginFolderScroll(folderView);
+    CylinderBeginFolderScroll(folderView, (UIScrollView *)scrollView);
 
     for (UIView *subview in scrollView.subviews) {
         if (![subview isMemberOfClass:iconListViewClass]) continue;
@@ -109,7 +114,7 @@ BOOL CylinderHandleModernFolderScroll(SBFolderView *folderView, SBIconScrollView
 
     if (leading == NSIntegerMax || trailing == NSIntegerMax || leading > trailing || trailing - leading > 16) return YES;
 
-    CylinderBeginFolderScroll(folderView);
+    CylinderBeginFolderScroll(folderView, (UIScrollView *)scrollView);
     CGFloat contentOffsetX = scrollView.contentOffset.x;
 
     for (NSInteger pageIndex = leading; pageIndex <= trailing; pageIndex++) {
