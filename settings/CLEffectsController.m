@@ -3,7 +3,12 @@
 #import "CylinderSettings.h"
 
 #import "CLAlignedTableViewCell.h"
+#ifdef THEOS_PACKAGE_SCHEME_ROOTHIDE
+// RootHide's Theos asks for its own API in place of libroot's.
+#import <roothide.h>
+#else
 #import <libroot.h>
+#endif
 
 static CLEffectsController *sharedController = nil;
 
@@ -106,7 +111,11 @@ static CLEffectsController *sharedController = nil;
     self.effects = [NSMutableArray array];
     CylinderSettingsListController *ctrl = (CylinderSettingsListController*)self.parentController;
     // Matches scripts_directory() in the tweak: libroot resolves the jailbreak root on rootful, rootless and roothide.
+#ifdef THEOS_PACKAGE_SCHEME_ROOTHIDE
+    [self addEffectsFromDirectory:jbroot(@"/Library/Cylinder")];
+#else
     [self addEffectsFromDirectory:JBROOT_PATH_NSSTRING(@"/Library/Cylinder")];
+#endif
    
     NSArray *effects = [ctrl.settings objectForKey:PrefsEffectKey];
     self.selectedEffects = [NSMutableArray array];

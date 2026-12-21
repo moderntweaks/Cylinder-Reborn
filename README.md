@@ -4,11 +4,12 @@
 
 This is [Modern Tweaks](https://mtweak.dev/)'s fork of **[ryannair05/Cylinder-Reborn](https://github.com/ryannair05/Cylinder-Reborn)**, by Ryan Nair, itself based on Reed Weichler's Cylinder. All credit for the tweak goes to its authors; this fork only makes it work on iOS 27. It was tried on iOS 27.2.1 in [Carryseed](https://carryseed.com/) on an iPhone 14 and an iPhone Duo.
 
-Get it from the package source **https://mtweak.dev/repo/** (rootless), or build it with Theos: `make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1`. More: https://mtweak.dev/tweaks/cylinder/
+Get it from the package source **https://mtweak.dev/repo/** (rootless and RootHide), or build it with Theos: `make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1`, or for RootHide with [RootHide's Theos](https://github.com/roothide/theos) and `THEOS_PACKAGE_SCHEME=roothide`. More: https://mtweak.dev/tweaks/cylinder/
 
 What this fork changes:
 
 - After a slow swipe let go right on a page edge, the page is put back. On iOS 27 SpringBoard does not report the end of such a scroll, so pages stayed turned mid-effect (`tweak/CylinderPageCoordinator.m`).
+- Builds for RootHide too: with RootHide's Theos the effect scripts are found with `jbroot()`, which it asks for in place of libroot (`tweak/luastuff.m`, `settings/CLEffectsController.m`).
 
 The license is the original's. Report problems with this build at https://github.com/moderntweaks/Cylinder-Reborn/issues, not to the original authors.
 

@@ -3,7 +3,12 @@
 #import "../lua/lualib.h"
 // #import "macros.h"
 #import "lua_UIView.h"
+#ifdef THEOS_PACKAGE_SCHEME_ROOTHIDE
+// RootHide's Theos asks for its own API in place of libroot's.
+#import <roothide.h>
+#else
 #import <libroot.h>
+#endif
 
 #define LOG_DIR @"/var/mobile/Library/Logs/Cylinder/"
 #define LOG_PATH "errors.log"
@@ -177,7 +182,12 @@ static const char *script_path(char *out, const char *format, ...)
     vsnprintf(relative + length, sizeof(relative) - length, format, args);
     va_end(args);
 
+#ifdef THEOS_PACKAGE_SCHEME_ROOTHIDE
+    strlcpy(out, jbroot(relative), PATH_MAX);
+    return out;
+#else
     return libroot_dyn_jbrootpath(relative, out);
+#endif
 }
 
 static int open_script(const char *script)
